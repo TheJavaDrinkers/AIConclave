@@ -1,5 +1,7 @@
 package org.conclave;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class MockDecider implements Decider {
@@ -18,5 +20,13 @@ public class MockDecider implements Decider {
     }
 
     return cardinals.get(0); // Return the first cardinal as a mock decision
+  }
+
+  public Cardinal voteFor(
+      Cardinal cardinal,
+      Map<Cardinal, String> speeches,
+      List<Cardinal> cardinals,
+      Cardinal lastBestVotedCardinal) {
+    return lastBestVotedCardinal; // Mock logic to return the last best voted cardinal
   }
 }

@@ -51,9 +51,10 @@ public class Cardinal implements Speaker, Runnable {
       isSpeechValid = false; // Reset speech validity
       speechMap.clear(); // Clear the speech map for the new round
 
+      // "Think" of some speech to give
       generateSpeech();
 
-      // "Listen" to each cardinal's speech
+      // "Ask" for each cardinal's speech
       for (Cardinal cardinal : cardinalManager.getCardinals()) {
         if (cardinal == this) {
           continue; // Skip self to avoid voting for oneself
@@ -73,7 +74,16 @@ public class Cardinal implements Speaker, Runnable {
         }
       }
 
-      cardinalManager.voteFor(decider.voteFor(this, speechMap, cardinalManager.getCardinals()));
+      cardinalManager
+          .getLastBestVotedCardinal()
+          .ifPresentOrElse(
+              lastBestCardinal ->
+                  cardinalManager.voteFor(
+                      decider.voteFor(
+                          this, speechMap, cardinalManager.getCardinals(), lastBestCardinal)),
+              () ->
+                  cardinalManager.voteFor(
+                      decider.voteFor(this, speechMap, cardinalManager.getCardinals())));
     }
   }
 

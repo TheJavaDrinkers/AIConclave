@@ -16,4 +16,10 @@ public interface Decider {
    * @return
    */
   Cardinal voteFor(Cardinal cardinal, Map<Cardinal, String> speeches, List<Cardinal> cardinals);
+
+  Cardinal voteFor(
+      Cardinal cardinal,
+      Map<Cardinal, String> speeches,
+      List<Cardinal> cardinals,
+      Cardinal lastBestVotedCardinal);
 }

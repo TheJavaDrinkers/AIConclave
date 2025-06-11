@@ -4,6 +4,8 @@ import java.util.List;
 
 public class Main {
   public static void main(String[] args) {
+    // Best Explanation of this codebase: https://www.youtube.com/watch?v=-P-ein58laA
+
     // Pick how you wish to decide the voting logic, most preferably use the AI decider but be
     // prepared to wait hours
 

@@ -23,4 +23,15 @@ public class RealisticMockDecider implements Decider {
     int randomIndex = (int) (RANDOM.nextGaussian() + 1 * (cardinals.size() / 2.0));
     return cardinals.get(randomIndex); // Return a random cardinal as a mock decision
   }
+
+  public Cardinal voteFor(
+      Cardinal cardinal,
+      java.util.Map<Cardinal, String> speeches,
+      java.util.List<Cardinal> cardinals,
+      Cardinal lastBestVotedCardinal) {
+    // Realistic mock logic to return the last best voted cardinal
+    // This simulates a more realistic voting behavior where cardinals may stick with their last
+    // choice
+    return lastBestVotedCardinal; // Return the last best voted cardinal
+  }
 }

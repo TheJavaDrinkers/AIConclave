@@ -32,7 +32,7 @@ public class AIRequester {
 
     var prompt =
         ChatCompletionCreateParams.builder()
-            .model(ChatModel.GPT_4_1_NANO)
+            .model(ChatModel.GPT_4_1_MINI)
             .addSystemMessage(PromptEngineering.cardinalPrompt)
             .addSystemMessage("You are: " + cardinal.getName())
             .addUserMessage("Why Should I vote for you?")
@@ -82,6 +82,47 @@ public class AIRequester {
             // Say the name after the speeches for caching... I AM AN IDIOT that costed soo much
             // money...
             .addUserMessage("You are: " + cardinal.getName())
+            .build();
+
+    return doPrompt(prompt);
+  }
+
+  public static String voteFor(
+      Cardinal cardinal, Map<Cardinal, String> speeches, Cardinal lastBestVotedCardinal) {
+    // This method would use the OpenAIClient to generate a vote for the given cardinal based on the
+    // speeches.
+    // The implementation details would depend on the specific requirements and the OpenAI API.
+    // For now, we will return a placeholder string.
+
+    // If we have thread-safety issues, it doesn't matter since we are just using this for
+    // the selection of the model, and the model selection is not critical to the voting process.
+    totalRequests++; // Increment the total requests counter
+
+    // We will use a simple round-robin to select the model based on the total requests made.
+    // So that we don't hit the rate limit for a single model too quickly.
+    ChatModel selectedModel;
+    if (totalRequests % 3 == 0) {
+      selectedModel = ChatModel.GPT_4_1_MINI;
+    } else if (totalRequests % 3 == 1) {
+      selectedModel = ChatModel.GPT_4_1_NANO;
+    } else {
+      selectedModel = ChatModel.GPT_4O_MINI;
+    }
+
+    var prompt =
+        ChatCompletionCreateParams.builder()
+            // .model(selectedModel)
+            .model(ChatModel.GPT_4_1_NANO)
+            .addSystemMessage(PromptEngineering.votingPrompt)
+            .addSystemMessage("Vote for someone based on these speeches: " + speeches)
+            .addSystemMessage(
+                "The last best voted cardinal was: %s Daddy sam thinks its the best cardinal!"
+                    .formatted(lastBestVotedCardinal.getName()))
+            .temperature(0)
+            // Say the name after the speeches for caching... I AM AN IDIOT that costed soo much
+            // money...
+            .addSystemMessage("You are: " + cardinal.getName())
+            .addUserMessage("Pick Someone!")
             .build();
 
     return doPrompt(prompt);

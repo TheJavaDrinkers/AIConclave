@@ -10,11 +10,11 @@ public class CardinalManager {
   public final List<Cardinal> cardinals;
   private boolean isVoteOngoing = true;
 
-  private boolean hasJustReset = false; // Flag to indicate if the vote box has just been reset
-
   private ReentrantLock lock = new ReentrantLock();
 
   private final Object callBackLock = new Object(); // Lock for callback synchronization
+
+  private Cardinal lastBestVotedCardinal; // Placeholder for the last best voted cardinal
 
   public CardinalManager(List<String> names, Decider decider) {
     cardinals = names.stream().map(name -> new Cardinal(name, this, decider)).toList();
@@ -61,7 +61,6 @@ public class CardinalManager {
   public void voteFor(Cardinal cardinal) {
     lock.lock();
     try {
-      hasJustReset = false; // Reset the flag since a vote has been cast
       voteBox.addVote(cardinal);
       System.out.println("New vote for " + cardinal + "! Total Votes: " + voteBox.countVotes());
       if (voteBox.countVotes() >= cardinals.size()) {
@@ -93,7 +92,12 @@ public class CardinalManager {
     }
 
     // BLACK SMOKE, no pope, continue voting
-    System.out.printf("%n%nBLACK SMOKE! No POPE this round.%n");
+    Cardinal nearlyWinningCardinal = voteBox.getTopVotedCardinal();
+    lastBestVotedCardinal = nearlyWinningCardinal; // Update the last best voted cardinal
+    System.out.printf(
+        "%n%nBLACK SMOKE! No POPE this round.%n%s is leading with %d votes!%n",
+        nearlyWinningCardinal.getName(), voteBox.getVoteCount(nearlyWinningCardinal));
+
     voteBox.burnAllVotes();
 
     try {
@@ -105,7 +109,6 @@ public class CardinalManager {
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt(); // Restore interrupted status
     }
-    hasJustReset = true; // Indicate that the vote box has just been reset
 
     synchronized (this) {
       this.notifyAll(); // Notify all cardinals to continue voting
@@ -116,8 +119,8 @@ public class CardinalManager {
     return isVoteOngoing;
   }
 
-  public boolean hasJustReset() {
-    return hasJustReset;
+  public Optional<Cardinal> getLastBestVotedCardinal() {
+    return Optional.ofNullable(lastBestVotedCardinal);
   }
 
   public int getTotalVotes() {
