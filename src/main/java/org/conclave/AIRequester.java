@@ -63,8 +63,6 @@ public class AIRequester {
     // the selection of the model, and the model selection is not critical to the voting process.
     totalRequests++; // Increment the total requests counter
 
-    System.out.println("Total Requests Made: " + totalRequests);
-
     // We will use a simple round-robin to select the model based on the total requests made.
     // So that we don't hit the rate limit for a single model too quickly.
     ChatModel selectedModel;
@@ -129,9 +127,10 @@ public class AIRequester {
         if (endIndex != -1 && errorMessage.substring(startIndex, endIndex).trim().endsWith("m")) {
           seconds =
               Double.parseDouble(errorMessage.substring(startIndex, endIndex - 1).trim()) / 1000.0;
+        } else {
+          String secondsString = errorMessage.substring(startIndex, endIndex).trim();
+          seconds = Double.parseDouble(secondsString);
         }
-        String secondsString = errorMessage.substring(startIndex, endIndex).trim();
-        seconds = Double.parseDouble(secondsString);
 
         // Add a small buffer to avoid hitting the rate limit again immediately, since being wrong
         // also contributes to the rate limit.

@@ -75,22 +75,29 @@ public class CardinalManager {
     }
   }
 
+  /**
+   * Processes the votes and determines the winner.
+   *
+   * <p>This method is called by the main loop to process the votes after a vote is cast.
+   */
   private void processVotes() {
-    // Process the votes and determine the winner
-    Optional<Cardinal> winner = voteBox.getWinner();
-    if (winner.isPresent()) {
-      // WHITE SMOKE, announce the winner
-      System.out.println("The winner is: " + winner.get().getName());
+    // Process the votes and determine the pope
+    Optional<Cardinal> pope = voteBox.getWinner();
+    if (pope.isPresent()) {
+      // WHITE SMOKE, announce the pope
+      System.out.printf(
+          "%n%nWHITE SMOKE!!! %nThe NEW POPE is: %s With %d votes!%n",
+          pope.get().getName(), voteBox.getVoteCount(pope.get()));
       isVoteOngoing = false; // End the voting process
       return;
     }
 
-    // BLACK SMOKE, no winner, continue voting
-    System.out.println("No winner, continue voting.");
+    // BLACK SMOKE, no pope, continue voting
+    System.out.printf("%n%nBLACK SMOKE! No POPE this round.%n");
     voteBox.burnAllVotes();
 
     try {
-      // Wait a bit for the user to read that there is no winner
+      // Wait a bit for the user to read that there is no pope
       // and also for the cardinals to prepare for the next round
       // since some may not have gotten back to the while loop yet
 

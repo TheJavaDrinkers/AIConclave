@@ -25,6 +25,7 @@ public class Cardinal implements Speaker, Runnable {
 
   public void start() {
     selfThread = new Thread(this, name);
+    selfThread.setDaemon(true); // Set as a daemon thread to not block JVM exit
     selfThread.start();
   }
 
