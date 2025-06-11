@@ -5,12 +5,12 @@ import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class CardinalManager {
-  private VoteBox voteBox = new VoteBox();
+  private final VoteBox voteBox = new VoteBox();
 
   public final List<Cardinal> cardinals;
   private boolean isVoteOngoing = true;
 
-  private ReentrantLock lock = new ReentrantLock();
+  private final ReentrantLock lock = new ReentrantLock();
 
   private final Object callBackLock = new Object(); // Lock for callback synchronization
 
@@ -56,7 +56,7 @@ public class CardinalManager {
    *
    * <p>The main voting logic continues from here
    *
-   * @param cardinal
+   * @param cardinal The cardinal to vote for (NOT YOURSELF)
    */
   public void voteFor(Cardinal cardinal) {
     lock.lock();
