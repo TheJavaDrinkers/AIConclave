@@ -15,10 +15,12 @@ public class Cardinal implements Speaker, Runnable {
   private final HashMap<Cardinal, String> speechMap = new HashMap<>();
 
   private Thread selfThread;
+  private Decider decider;
 
-  public Cardinal(String name, CardinalManager cardinalManager) {
+  public Cardinal(String name, CardinalManager cardinalManager, Decider decider) {
     this.name = name;
     this.cardinalManager = cardinalManager;
+    this.decider = decider;
   }
 
   public void start() {
@@ -70,16 +72,7 @@ public class Cardinal implements Speaker, Runnable {
         }
       }
 
-      // Process the speeches
-      String votedCardinalName = AIRequester.voteFor(this, speechMap);
-      cardinalManager.getCardinals().stream()
-          .parallel()
-          .min(
-              (c1, c2) ->
-                  Integer.compare(
-                      StringUtils.levenshteinDistance(c1.getName(), votedCardinalName),
-                      StringUtils.levenshteinDistance(c2.getName(), votedCardinalName)))
-          .ifPresent(cardinalManager::voteFor);
+      cardinalManager.voteFor(decider.voteFor(this, speechMap, cardinalManager.getCardinals()));
     }
   }
 

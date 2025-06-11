@@ -4,19 +4,19 @@ import java.util.List;
 
 public class Main {
   public static void main(String[] args) {
+    // Pick how you wish to decide the voting logic, most preferably use the AI decider but be
+    // prepared to wait hours
+
+    Decider decider = new AIDecider(); // Use for actually business voting logic
+    // Decider decider = new MockDecider(); // Use for testing
+    // Decider decider = new RealisticMockDecider(); // Use for Gaussian distribution voting
+
+    // I legit ran out of money...
     CardinalManager cardinalManager =
-        new CardinalManager(List.of(Constants.CardinalDetails.kNames));
+        new CardinalManager(List.of(Constants.CardinalDetails.kNames).subList(0, 50), decider);
 
     cardinalManager.startVoting();
 
-    // Wait for the voting to finish
-    while (cardinalManager.isVoting()) {
-      try {
-        Thread.sleep(1000); // Sleep to avoid busy waiting
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt(); // Restore interrupted status
-        break; // Exit if interrupted
-      }
-    }
+    cardinalManager.runMainLoop();
   }
 }

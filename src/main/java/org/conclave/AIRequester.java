@@ -43,11 +43,24 @@ public class AIRequester {
     return doPrompt(prompt);
   }
 
+  /**
+   * Votes for a cardinal based on the speeches provided by all cardinals. This method uses the
+   * OpenAI API to analyze the speeches and decide which cardinal to vote for based on the speeches.
+   *
+   * @param cardinal the cardinal who is voting
+   * @param speeches a map of cardinals and their speeches, where the key is the cardinal and the
+   *     value is the speech
+   * @return the name of the cardinal that the given cardinal voted for, as determined by the OpenAI
+   *     API
+   */
   public static String voteFor(Cardinal cardinal, Map<Cardinal, String> speeches) {
     // This method would use the OpenAIClient to generate a vote for the given cardinal based on the
     // speeches.
     // The implementation details would depend on the specific requirements and the OpenAI API.
     // For now, we will return a placeholder string.
+
+    // If we have thread-safety issues, it doesn't matter since we are just using this for
+    // the selection of the model, and the model selection is not critical to the voting process.
     totalRequests++; // Increment the total requests counter
 
     System.out.println("Total Requests Made: " + totalRequests);

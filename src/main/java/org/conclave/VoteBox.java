@@ -1,16 +1,17 @@
 package org.conclave;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class VoteBox {
-  private HashMap<Cardinal, Integer> votes = new HashMap<>();
-  private int totalVotes = 0;
+  private ConcurrentHashMap<Cardinal, AtomicInteger> votes = new ConcurrentHashMap<>();
+  private AtomicInteger totalVotes = new AtomicInteger(0);
 
   public void addVote(Cardinal cardinal) {
-    totalVotes++;
-    votes.put(cardinal, votes.getOrDefault(cardinal, 0) + 1);
+    totalVotes.incrementAndGet(); // Increment the total votes count
+    votes.computeIfAbsent(cardinal, k -> new AtomicInteger(0)).incrementAndGet();
   }
 
   /**
@@ -19,7 +20,7 @@ public class VoteBox {
    * @return the total number of votes, currently collected
    */
   public int countVotes() {
-    return totalVotes;
+    return totalVotes.get();
   }
 
   /**
@@ -29,7 +30,7 @@ public class VoteBox {
    * @return the number of votes for the cardinal, or 0 if no votes have been cast for them
    */
   public int getVoteCount(Cardinal cardinal) {
-    return votes.getOrDefault(cardinal, 0);
+    return votes.getOrDefault(cardinal, new AtomicInteger(0)).get();
   }
 
   public Optional<Cardinal> getWinner() {
@@ -47,12 +48,13 @@ public class VoteBox {
 
   public Cardinal getTopVotedCardinal() {
     return Collections.max(
-            votes.entrySet(), (entry1, entry2) -> entry1.getValue().compareTo(entry2.getValue()))
+            votes.entrySet(),
+            (entry1, entry2) -> Integer.compare(entry1.getValue().get(), entry2.getValue().get()))
         .getKey();
   }
 
   public void burnAllVotes() {
-    totalVotes = 0; // Reset the total votes count
+    totalVotes.set(0); // Reset the total votes count
     votes.clear();
   }
 }
