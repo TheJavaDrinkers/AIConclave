@@ -15,7 +15,7 @@ public class Main {
 
     // I legit ran out of money...
     CardinalManager cardinalManager =
-        new CardinalManager(List.of(Constants.CardinalDetails.kNames).subList(0, 50), decider);
+        new CardinalManager(List.of(Constants.CardinalDetails.kNames).subList(0, 130), decider);
 
     cardinalManager.startVoting();
 

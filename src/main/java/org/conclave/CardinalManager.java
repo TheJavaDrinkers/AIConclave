@@ -15,6 +15,7 @@ public class CardinalManager {
   private final Object callBackLock = new Object(); // Lock for callback synchronization
 
   private Cardinal lastBestVotedCardinal; // Placeholder for the last best voted cardinal
+  private int cardinalsCompleted;
 
   public CardinalManager(List<String> names, Decider decider) {
     cardinals = names.stream().map(name -> new Cardinal(name, this, decider)).toList();
@@ -29,10 +30,13 @@ public class CardinalManager {
         cardinal.start(); // Start each cardinal's thread
       }
 
-      try {
-        Thread.sleep(1000); // Give some time for cardinals to startup
-      } catch (InterruptedException e) {
-        Thread.currentThread().interrupt(); // Restore interrupted status
+      while (!getCardinalsReady()) {
+        try {
+          Thread.sleep(1000); // Give some time for cardinals to startup
+          System.out.println("Total Cardinals Ready: " + cardinalsCompleted);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt(); // Restore interrupted status
+        }
       }
 
       synchronized (this) {
@@ -43,9 +47,18 @@ public class CardinalManager {
     }
   }
 
+  synchronized public void setCardinalReady(Cardinal cardinal) {
+    cardinalsCompleted++;
+  }
+
+  synchronized private boolean getCardinalsReady() {
+    return cardinalsCompleted == cardinals.size();
+  }
+
   public void stopVote() {
     isVoteOngoing = false;
   }
+
 
   public List<Cardinal> getCardinals() {
     return cardinals;

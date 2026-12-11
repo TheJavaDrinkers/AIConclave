@@ -40,16 +40,19 @@ public class Cardinal implements Speaker, Runnable {
       synchronized (cardinalManager) {
         // Wait for the voting round to start
         try {
+          // Reset Variables
+          speech = ""; // Reset speech
+          isSpeechValid = false; // Reset speech validity
+          speechMap.clear(); // Clear the speech map for the new round
+
+          cardinalManager.setCardinalReady(this);
+
           cardinalManager.wait();
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt(); // Restore interrupted status
           return; // Exit if interrupted
         }
       }
-
-      speech = ""; // Reset speech
-      isSpeechValid = false; // Reset speech validity
-      speechMap.clear(); // Clear the speech map for the new round
 
       // "Think" of some speech to give
       generateSpeech();
